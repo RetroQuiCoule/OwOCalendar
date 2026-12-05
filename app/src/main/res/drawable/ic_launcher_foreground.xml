@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Alarm bells -->
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M34,30 L42,24 L46,29 L38,35 Z" />
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M74,30 L66,24 L62,29 L70,35 Z" />
+    <!-- Outer clock ring -->
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M54,30 C40.75,30 30,40.75 30,54 C30,67.25 40.75,78 54,78 C67.25,78 78,67.25 78,54 C78,40.75 67.25,30 54,30 Z M54,72 C44.06,72 36,63.94 36,54 C36,44.06 44.06,36 54,36 C63.94,36 72,44.06 72,54 C72,63.94 63.94,72 54,72 Z" />
+    <!-- Clock hands pointing to 05:15 -->
+    <path
+        android:fillColor="#FFF5E1"
+        android:pathData="M52.5,54 L52.5,41 L55.5,41 L55.5,54 Z" />
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M54,52.5 L66,52.5 L66,55.5 L54,55.5 Z" />
+    <!-- Center dot -->
+    <path
+        android:fillColor="#FFF5E1"
+        android:pathData="M54,51 A3,3 0 1,0 54,57 A3,3 0 1,0 54,51 Z" />
+    <!-- Small legs -->
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M37,74 L33,80 L38,82 L42,76 Z" />
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M71,74 L75,80 L70,82 L66,76 Z" />
+</vector>

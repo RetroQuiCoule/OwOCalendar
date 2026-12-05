@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+app/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local SDK & machine config
+local.properties
+
+# Kotlin / IDE
+.kotlin/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Generated APKs / bundles
+*.apk
+*.aab
+*.ap_
+*.jks
+*.keystore
