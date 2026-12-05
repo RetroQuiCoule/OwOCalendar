@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.owocalendar.app.MainActivity
+import com.owocalendar.app.R
 import com.owocalendar.app.data.LocalStorage
 import com.owocalendar.app.domain.model.AlertType
 import com.owocalendar.app.domain.model.ScheduledAlert
@@ -125,13 +126,14 @@ class AlertScheduler(
         snoozeMinutes: Int
     ): Long {
         val triggerAt = System.currentTimeMillis() + snoozeMinutes.coerceAtLeast(1) * 60_000L
+        val snoozeSuffix = context.getString(R.string.snooze_suffix)
         val snoozeAlert = ScheduledAlert(
             requestCode = SNOOZE_REQUEST_CODE,
             workdayId = "snooze",
             type = AlertType.WAKEUP_ALARM,
             triggerAtEpochMillis = triggerAt,
             shiftStartEpochMillis = shiftStartEpochMillis,
-            shiftTitle = "$shiftTitle (Répétition)",
+            shiftTitle = "$shiftTitle ($snoozeSuffix)",
             location = location,
             zoneId = zoneId,
             wakeUpEpochMillis = triggerAt,
@@ -143,18 +145,19 @@ class AlertScheduler(
 
     fun scheduleTestAlarm(delaySeconds: Int = 5): Boolean {
         val now = Instant.now().toEpochMilli()
+        val settings = storage.getSettings()
         val triggerAt = now + delaySeconds * 1_000L
-        val fakeShiftStart = triggerAt + 45 * 60_000L
-        val fakeDeparture = fakeShiftStart - 22 * 60_000L
+        val fakeShiftStart = triggerAt + settings.wakeUpMinutesBefore * 60_000L
+        val fakeDeparture = fakeShiftStart - settings.leaveMinutesBefore * 60_000L
         val testAlert = ScheduledAlert(
             requestCode = TEST_ALARM_REQUEST_CODE,
             workdayId = "test_alarm",
             type = AlertType.WAKEUP_ALARM,
             triggerAtEpochMillis = triggerAt,
             shiftStartEpochMillis = fakeShiftStart,
-            shiftTitle = "TEST OUVERTURE",
-            location = "Boulangerie (Test)",
-            zoneId = "Europe/Paris",
+            shiftTitle = context.getString(R.string.test_shift_title),
+            location = context.getString(R.string.test_location),
+            zoneId = java.time.ZoneId.systemDefault().id,
             wakeUpEpochMillis = triggerAt,
             departureEpochMillis = fakeDeparture
         )

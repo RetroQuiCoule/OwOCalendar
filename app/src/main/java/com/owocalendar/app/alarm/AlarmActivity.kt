@@ -54,12 +54,14 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.owocalendar.app.OwOCalendarApp
+import com.owocalendar.app.R
 import com.owocalendar.app.ui.theme.AmberGold
 import com.owocalendar.app.ui.theme.DarkBg
 import com.owocalendar.app.ui.theme.DarkSurface
@@ -88,7 +90,8 @@ class AlarmActivity : ComponentActivity() {
         val keyguardManager = getSystemService(KeyguardManager::class.java)
         keyguardManager.requestDismissKeyguard(this, null)
 
-        val fallbackTitle = intent.getStringExtra(AlarmReceiver.EXTRA_SHIFT_TITLE).orEmpty().ifBlank { "Shift boulangerie" }
+        val fallbackTitle = intent.getStringExtra(AlarmReceiver.EXTRA_SHIFT_TITLE)
+            .orEmpty().ifBlank { getString(R.string.default_shift_title) }
         val fallbackLocation = intent.getStringExtra(AlarmReceiver.EXTRA_LOCATION).orEmpty()
         val fallbackShiftStart = intent.getLongExtra(AlarmReceiver.EXTRA_SHIFT_START, 0L)
         val fallbackDeparture = intent.getLongExtra(AlarmReceiver.EXTRA_DEPARTURE_MILLIS, 0L)
@@ -216,7 +219,7 @@ private fun AlarmRingingScreen(
                 }
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text = "RÉVEIL BOULANGERIE",
+                    text = stringResource(R.string.alarm_screen_header),
                     color = AmberGold,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
@@ -261,7 +264,7 @@ private fun AlarmRingingScreen(
                         if (departureTimeStr.isNotBlank()) {
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                text = "🚶 Départ prévu à $departureTimeStr",
+                                text = stringResource(R.string.alarm_screen_departure, departureTimeStr),
                                 color = AmberGold,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Medium
@@ -294,7 +297,7 @@ private fun AlarmRingingScreen(
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = "Répéter (+$snoozeMinutes min)",
+                        text = stringResource(R.string.alarm_screen_snooze_btn, snoozeMinutes),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -329,7 +332,7 @@ private fun SlideToDismissControl(onDismiss: () -> Unit) {
         val progress = (offsetPx / maxOffsetPx).coerceIn(0f, 1f)
 
         Text(
-            text = "Glisser pour arrêter",
+            text = stringResource(R.string.alarm_screen_slide_dismiss),
             color = Color.White.copy(alpha = (1f - progress * 1.4f).coerceIn(0f, 0.85f)),
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
@@ -362,7 +365,7 @@ private fun SlideToDismissControl(onDismiss: () -> Unit) {
         ) {
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = "Arrêter l'alarme",
+                contentDescription = stringResource(R.string.alarm_screen_dismiss_cd),
                 tint = Color(0xFF121212),
                 modifier = Modifier.size(34.dp)
             )

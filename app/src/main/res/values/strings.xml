@@ -1,4 +1,138 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OwOCalendar</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_alarm_name">Shift Wake-Up Alarm</string>
+    <string name="channel_alarm_desc">Full-screen wake-up alarm before your shift starts.</string>
+    <string name="channel_departure_name">Time to Leave</string>
+    <string name="channel_departure_desc">High-priority reminder to leave on time for work.</string>
+    <string name="channel_bedtime_name">Bedtime Reminder</string>
+    <string name="channel_bedtime_desc">Reminder to go to sleep early enough before your next shift.</string>
+
+    <!-- Notifications & Alarm Service -->
+    <string name="notif_bedtime_title">🌙 Time to go to sleep</string>
+    <string name="notif_bedtime_body">Shift %1$s at %2$s%3$s • Wake-up alarm set for %4$s.</string>
+    <string name="notif_departure_title">🚶 Time to leave for work!</string>
+    <string name="notif_departure_body">Shift %1$s starts at %2$s (in %3$d min)%4$s.</string>
+    <string name="notif_alarm_title">⏰ Wake up!</string>
+    <string name="notif_alarm_action_dismiss">Dismiss</string>
+    <string name="notif_alarm_action_snooze">Snooze +%1$d min</string>
+    <string name="notif_missed_alarm_title">⚠️ Missed alarm</string>
+    <string name="notif_missed_alarm_body">Shift %1$s at %2$s</string>
+    <string name="default_shift_title">Work shift</string>
+    <string name="snooze_suffix">Snooze</string>
+    <string name="test_shift_title">TEST SHIFT</string>
+    <string name="test_location">Workplace (Test)</string>
+
+    <!-- Alarm Lock-Screen Activity -->
+    <string name="alarm_screen_header">SHIFT ALARM</string>
+    <string name="alarm_screen_departure">🚶 Planned departure at %1$s</string>
+    <string name="alarm_screen_snooze_btn">Snooze (+%1$d min)</string>
+    <string name="alarm_screen_slide_dismiss">Slide to dismiss</string>
+    <string name="alarm_screen_dismiss_cd">Dismiss alarm</string>
+
+    <!-- Planning Screen -->
+    <string name="sync_status_at">Skello sync: %1$s</string>
+    <string name="sync_status_pending">Waiting for first sync</string>
+    <string name="cd_permissions">Permissions</string>
+    <string name="cd_sync">Sync Skello</string>
+    <string name="cd_settings">Settings</string>
+    <string name="banner_missing_perms_title">%1$d missing permission(s)</string>
+    <string name="banner_missing_perms_subtitle">Tap here to secure your overnight wake-up alarm.</string>
+    <string name="banner_sync_error">Last sync failed: %1$s (local cache still active)</string>
+    <string name="section_upcoming_schedule">UPCOMING SCHEDULE</string>
+    <string name="schedule_summary_counts">%1$d shifts • %2$d alerts</string>
+    <string name="hero_next_shift">NEXT SHIFT</string>
+    <string name="countdown_under_hour">In under 1h</string>
+    <string name="countdown_hours">In %1$dh</string>
+    <string name="countdown_days_hours">In %1$dd %2$dh</string>
+    <string name="break_range">Break %1$s–%2$s</string>
+    <string name="shift_muted_manually">Alerts manually muted for this shift</string>
+    <string name="label_bedtime">Bedtime</string>
+    <string name="label_wakeup">Alarm</string>
+    <string name="label_departure">Leave</string>
+    <string name="label_off">OFF</string>
+    <string name="protection_active">Night protection active • %1$d alerts armed</string>
+    <string name="protection_incomplete">Incomplete permissions • %1$d alerts pending</string>
+    <string name="day_off_no_alarm">No alarm</string>
+    <string name="empty_syncing">Fetching your Skello shifts…</string>
+    <string name="empty_no_url_title">Skello link not configured</string>
+    <string name="empty_no_url_subtitle">Tap here to paste your Skello ICS URL in Settings.</string>
+    <string name="empty_no_shifts_title">No upcoming shifts found</string>
+    <string name="empty_no_shifts_subtitle">Tap here to sync your Skello schedule.</string>
+
+    <!-- Permission Onboarding Screen -->
+    <string name="onboarding_title">Overnight Protection</string>
+    <string name="onboarding_status_ok">All critical permissions are active</string>
+    <string name="onboarding_status_missing">%1$d setting(s) needed so you never miss a shift</string>
+    <string name="onboarding_intro">Android and Samsung One UI put apps to sleep overnight. Enable these 4 settings to ensure your wake-up alarm and reminders fire right on time.</string>
+    <string name="perm_notif_title">1. Notifications</string>
+    <string name="perm_notif_desc">Required for bedtime reminders, departure alerts, and displaying the wake-up alarm.</string>
+    <string name="perm_exact_title">2. Exact alarms &amp; reminders</string>
+    <string name="perm_exact_desc">Allows using Android\'s AlarmClock API to wake your phone from Deep Doze at the exact second.</string>
+    <string name="perm_fullscreen_title">3. Full-screen lock-screen alarm</string>
+    <string name="perm_fullscreen_desc">Required on Android 14/15 so the alarm turns on your locked screen automatically.</string>
+    <string name="perm_battery_title">4. Unrestricted battery</string>
+    <string name="perm_battery_desc">Prevents Android from closing OwOCalendar in the background or blocking automatic Skello syncs.</string>
+    <string name="btn_allow">Allow</string>
+    <string name="btn_enable">Enable</string>
+    <string name="btn_disable_battery_opt">Disable optimization</string>
+    <string name="samsung_card_title_detected">Samsung One UI tip</string>
+    <string name="samsung_card_title_generic">Samsung One UI check</string>
+    <string name="samsung_card_body">For maximum overnight reliability on Samsung devices:\n• App info → Battery → select "Unrestricted".\n• Settings → Battery → Background usage limits → Never auto sleeping apps → add OwOCalendar.</string>
+    <string name="samsung_card_btn">Open App Info (Battery)</string>
+    <string name="onboarding_cta_ready">All set — Open my schedule</string>
+    <string name="onboarding_cta_pending">Enable the 4 settings above</string>
+    <string name="onboarding_skip">Continue anyway (not recommended)</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="cd_back">Back</string>
+    <string name="settings_section_offsets">Alert timing before shift start</string>
+    <string name="settings_bedtime_label">🌙 Bedtime reminder</string>
+    <string name="settings_wakeup_label">⏰ Wake-up alarm</string>
+    <string name="settings_departure_label">🚶 Time to leave</string>
+    <string name="settings_trigger_before_shift">Trigger before shift</string>
+    <string name="settings_section_alarm">Alarm &amp; shift grouping</string>
+    <string name="settings_merge_gap_label">Merge split shifts / breaks</string>
+    <string name="settings_merge_gap_subtitle">Ignore breaks ≤ %1$s</string>
+    <string name="settings_fadein_label">Gradual volume fade-in</string>
+    <string name="settings_fadein_subtitle">Gently ramps alarm volume on start</string>
+    <string name="settings_snooze_label">Snooze duration</string>
+    <string name="settings_snooze_subtitle">Delay when tapping Snooze</string>
+    <string name="settings_sync_interval_label">Auto Skello sync</string>
+    <string name="settings_sync_interval_subtitle">Checks for schedule updates in background</string>
+    <string name="settings_every_hours">Every %1$dh</string>
+    <string name="settings_vibrate_label">Vibrate during alarm</string>
+    <string name="settings_section_url">Skello calendar link (ICS)</string>
+    <string name="settings_url_placeholder">https://api.skello.io/users/.../feeds/ics/....ics</string>
+    <string name="settings_save_btn">Save settings</string>
+    <string name="settings_section_tests">Real-world tests</string>
+    <string name="settings_tests_desc">Verify right now that the alarm wakes your locked screen and rings even in Do Not Disturb.</string>
+    <string name="settings_test_alarm_btn">Alarm (5s)</string>
+    <string name="settings_test_notifs_btn">Notifs</string>
+    <string name="settings_section_health">Permissions &amp; night protection</string>
+    <string name="settings_health_ok">All protections are active</string>
+    <string name="settings_health_missing">%1$d setting(s) to fix</string>
+    <string name="settings_health_check_btn">Check</string>
+    <string name="cd_decrease">Decrease</string>
+    <string name="cd_increase">Increase</string>
+    <string name="unit_min">%1$d min</string>
+    <string name="unit_sec">%1$d s</string>
+
+    <!-- ViewModel Snackbars & Errors -->
+    <string name="snack_sync_updated">Schedule synced (%1$d shifts, %2$d active alerts)</string>
+    <string name="snack_sync_unchanged">Schedule already up to date (%1$d active alerts)</string>
+    <string name="snack_sync_failed">Sync failed: %1$s</string>
+    <string name="snack_day_muted">Alerts muted for this day</string>
+    <string name="snack_day_unmuted">Alerts re-enabled for this day</string>
+    <string name="snack_settings_saved">Settings saved (%1$d alerts scheduled)</string>
+    <string name="snack_test_alarm_ok">Test alarm in 5s — lock your screen to verify!</string>
+    <string name="snack_test_alarm_fail">Could not schedule test alarm: check Exact Alarms permission.</string>
+    <string name="snack_test_notifs_sent">2 test notifications sent (bedtime + departure)</string>
+    <string name="error_https_required">URL must start with https://</string>
+    <string name="error_invalid_ics">Server response is not a valid ICS calendar.</string>
+    <string name="error_http_code">Skello server error (HTTP %1$d)</string>
+    <string name="error_network_generic">Network error while syncing</string>
 </resources>

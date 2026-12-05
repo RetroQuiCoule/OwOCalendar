@@ -105,9 +105,9 @@ data class ScheduledAlert(
 @Serializable
 data class AppSettings(
     val icsUrl: String = DEFAULT_SKELLO_ICS_URL,
-    val wakeUpMinutesBefore: Int = 45,
-    val leaveMinutesBefore: Int = 22,
-    val bedtimeMinutesBefore: Int = 615, // 10h 15min
+    val wakeUpMinutesBefore: Int = 60,   // 1h before shift
+    val leaveMinutesBefore: Int = 30,    // 30 min before shift
+    val bedtimeMinutesBefore: Int = 600, // 10h before shift
     val mergeGapMinutes: Int = 180,      // Merge split shifts separated by <= 3h
     val syncIntervalHours: Int = 6,
     val alarmFadeInSeconds: Int = 15,

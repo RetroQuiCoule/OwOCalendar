@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.owocalendar.app.OwOCalendarApp
+import com.owocalendar.app.R
 import com.owocalendar.app.alarm.AlarmReceiver
 import com.owocalendar.app.alarm.SyncScheduler
 import com.owocalendar.app.data.SyncOutcome
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.ZoneId
 
 data class MainUiState(
     val settings: AppSettings,
@@ -55,7 +57,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         uiState = _uiState.asStateFlow()
 
-        // Auto-sync on first launch or if cache is empty / stale (> 2h) when an ICS URL is configured
         val lastSuccess = snapshot.syncMetadata.lastSuccessEpochMillis ?: 0L
         val isStale = System.currentTimeMillis() - lastSuccess > 2 * 3_600_000L
         if (snapshot.settings.icsUrl.isNotBlank() && (snapshot.workdays.isEmpty() || isStale)) {
@@ -112,11 +113,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             val message = when (outcome) {
                 is SyncOutcome.Updated ->
-                    "Planning synchronisé (${outcome.workdayCount} shifts, ${outcome.scheduledAlerts} alertes actives)"
+                    app.getString(R.string.snack_sync_updated, outcome.workdayCount, outcome.scheduledAlerts)
                 is SyncOutcome.Unchanged ->
-                    if (silent) null else "Planning déjà à jour (${outcome.scheduledAlerts} alertes actives)"
+                    if (silent) null else app.getString(R.string.snack_sync_unchanged, outcome.scheduledAlerts)
                 is SyncOutcome.Failed ->
-                    "Échec synchro : ${outcome.errorMessage}"
+                    app.getString(R.string.snack_sync_failed, outcome.errorMessage)
             }
 
             _uiState.update {
@@ -140,7 +141,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 workdays = snapshot.workdays,
                 plannedAlerts = snapshot.plannedAlerts,
                 syncMetadata = snapshot.syncMetadata,
-                snackbarMessage = if (muted) "Alertes désactivées pour ce jour" else "Alertes réactivées pour ce jour"
+                snackbarMessage = app.getString(
+                    if (muted) R.string.snack_day_muted else R.string.snack_day_unmuted
+                )
             )
         }
     }
@@ -161,50 +164,51 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 workdays = snapshot.workdays,
                 plannedAlerts = snapshot.plannedAlerts,
                 syncMetadata = snapshot.syncMetadata,
-                snackbarMessage = "Réglages enregistrés (${snapshot.plannedAlerts.size} alertes programmées)"
+                snackbarMessage = app.getString(R.string.snack_settings_saved, snapshot.plannedAlerts.size)
             )
         }
 
-        if (urlChanged && triggerSyncIfUrlChanged) {
+        if (urlChanged && cleaned.icsUrl.isNotBlank() && triggerSyncIfUrlChanged) {
             syncNow(forceFullFetch = true, silent = false)
         }
     }
 
     fun scheduleTestAlarm() {
         val ok = app.alertScheduler.scheduleTestAlarm(delaySeconds = 5)
-        val msg = if (ok) {
-            "Réveil test dans 5 s — verrouille ton téléphone pour tester !"
-        } else {
-            "Impossible de programmer le réveil test : vérifie l'autorisation Alarmes exactes."
-        }
+        val msg = app.getString(
+            if (ok) R.string.snack_test_alarm_ok else R.string.snack_test_alarm_fail
+        )
         _uiState.update { it.copy(snackbarMessage = msg) }
     }
 
     fun sendTestNotifications() {
         val now = Instant.now().toEpochMilli()
-        val fakeShiftStart = now + 45 * 60_000L
+        val settings = _uiState.value.settings
+        val fakeShiftStart = now + settings.wakeUpMinutesBefore * 60_000L
         val fakeWakeUp = now
-        val leaveMin = _uiState.value.settings.leaveMinutesBefore
+        val zoneId = ZoneId.systemDefault().id
 
         AlarmReceiver.postBedtimeNotification(
             context = app,
             notificationId = 8801,
-            shiftTitle = "OUVERTURE (Test)",
-            location = "Boulangerie",
+            shiftTitle = app.getString(R.string.test_shift_title),
+            location = app.getString(R.string.test_location),
             shiftStartMillis = fakeShiftStart,
             wakeUpMillis = fakeWakeUp,
-            zoneId = "Europe/Paris"
+            zoneId = zoneId
         )
         AlarmReceiver.postDepartureNotification(
             context = app,
             notificationId = 8802,
-            shiftTitle = "OUVERTURE (Test)",
-            location = "Boulangerie",
+            shiftTitle = app.getString(R.string.test_shift_title),
+            location = app.getString(R.string.test_location),
             shiftStartMillis = fakeShiftStart,
-            leaveMinutesBefore = leaveMin,
-            zoneId = "Europe/Paris"
+            leaveMinutesBefore = settings.leaveMinutesBefore,
+            zoneId = zoneId
         )
-        _uiState.update { it.copy(snackbarMessage = "2 notifications de test envoyées (coucher + départ)") }
+        _uiState.update {
+            it.copy(snackbarMessage = app.getString(R.string.snack_test_notifs_sent))
+        }
     }
 
     fun consumeSnackbar() {

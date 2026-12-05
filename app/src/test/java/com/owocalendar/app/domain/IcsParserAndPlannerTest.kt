@@ -120,12 +120,12 @@ class IcsParserAndPlannerTest {
         val wakeUp = ouvertureAlerts.first { it.type == AlertType.WAKEUP_ALARM }
         val departure = ouvertureAlerts.first { it.type == AlertType.DEPARTURE }
 
-        // 06:00 - 10h15 = 19:45 the evening before (2026-11-29)
-        assertEquals(ZonedDateTime.of(2026, 11, 29, 19, 45, 0, 0, parisZone), bedtime.triggerZoned())
-        // 06:00 - 45 min = 05:15
-        assertEquals(ZonedDateTime.of(2026, 11, 30, 5, 15, 0, 0, parisZone), wakeUp.triggerZoned())
-        // 06:00 - 22 min = 05:38
-        assertEquals(ZonedDateTime.of(2026, 11, 30, 5, 38, 0, 0, parisZone), departure.triggerZoned())
+        // 06:00 - 10h = 20:00 the evening before (2026-11-29)
+        assertEquals(ZonedDateTime.of(2026, 11, 29, 20, 0, 0, 0, parisZone), bedtime.triggerZoned())
+        // 06:00 - 60 min = 05:00
+        assertEquals(ZonedDateTime.of(2026, 11, 30, 5, 0, 0, 0, parisZone), wakeUp.triggerZoned())
+        // 06:00 - 30 min = 05:30
+        assertEquals(ZonedDateTime.of(2026, 11, 30, 5, 30, 0, 0, parisZone), departure.triggerZoned())
     }
 
     @Test
@@ -148,11 +148,11 @@ class IcsParserAndPlannerTest {
         val alerts = AlertPlanner.planAlerts(workdays, AppSettings(), now)
 
         // On 2027-03-28, clocks spring forward at 02:00 -> 03:00 (night is 1 hour shorter).
-        // 10h15 of real elapsed time before 06:00 CEST is 18:45 CET on 2027-03-27!
+        // 10h of real elapsed time before 06:00 CEST is 19:00 CET on 2027-03-27!
         val bedtime = alerts.first { it.type == AlertType.BEDTIME }
         val wakeUp = alerts.first { it.type == AlertType.WAKEUP_ALARM }
-        assertEquals(ZonedDateTime.of(2027, 3, 27, 18, 45, 0, 0, parisZone), bedtime.triggerZoned())
-        assertEquals(ZonedDateTime.of(2027, 3, 28, 5, 15, 0, 0, parisZone), wakeUp.triggerZoned())
+        assertEquals(ZonedDateTime.of(2027, 3, 27, 19, 0, 0, 0, parisZone), bedtime.triggerZoned())
+        assertEquals(ZonedDateTime.of(2027, 3, 28, 5, 0, 0, 0, parisZone), wakeUp.triggerZoned())
 
         // Muting the workday removes all its alerts
         val mutedWorkdays = WorkdayGrouper.buildWorkdays(raw, mutedWorkdayIds = setOf(workdays.first().id))

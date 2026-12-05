@@ -1,5 +1,7 @@
 package com.owocalendar.app.data
 
+import android.content.Context
+import com.owocalendar.app.R
 import com.owocalendar.app.domain.ics.IcsParser
 import com.owocalendar.app.domain.model.AppSettings
 import com.owocalendar.app.domain.model.ScheduledAlert
@@ -28,6 +30,7 @@ sealed class SyncOutcome {
  * Coordinates Skello ICS synchronization, local caching, workday grouping, and AlarmManager rescheduling.
  */
 class SyncRepository(
+    private val context: Context,
     private val storage: LocalStorage,
     private val onRescheduleAlerts: (List<ScheduledAlert>) -> Int
 ) {
@@ -135,16 +138,22 @@ class SyncRepository(
             }
 
             is FetchResult.Error -> {
+                val message = when (val err = result.error) {
+                    FetchError.HttpsRequired -> context.getString(R.string.error_https_required)
+                    FetchError.InvalidIcs -> context.getString(R.string.error_invalid_ics)
+                    is FetchError.HttpStatus -> context.getString(R.string.error_http_code, err.code)
+                    is FetchError.Network -> err.detail ?: context.getString(R.string.error_network_generic)
+                }
                 // Keep existing cached shifts and alarms intact!
                 val scheduled = rescheduleFromCache(now)
                 storage.saveSyncMetadata(
                     previousMeta.copy(
                         lastSyncEpochMillis = now.toEpochMilli(),
-                        lastError = result.message,
+                        lastError = message,
                         scheduledAlertCount = scheduled
                     )
                 )
-                SyncOutcome.Failed(result.message)
+                SyncOutcome.Failed(message)
             }
         }
     }

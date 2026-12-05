@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OwOCalendar</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_alarm_name">Réveil shift (Alarme)</string>
+    <string name="channel_alarm_desc">Alarme plein écran avant le début du shift.</string>
+    <string name="channel_departure_name">Départ au travail</string>
+    <string name="channel_departure_desc">Notification prioritaire pour partir à l\'heure au travail.</string>
+    <string name="channel_bedtime_name">Heure du coucher</string>
+    <string name="channel_bedtime_desc">Rappel pour aller dormir suffisamment tôt avant ton prochain shift.</string>
+
+    <!-- Notifications & Alarm Service -->
+    <string name="notif_bedtime_title">🌙 C\'est l\'heure d\'aller dormir</string>
+    <string name="notif_bedtime_body">Shift %1$s à %2$s%3$s • Réveil prévu à %4$s.</string>
+    <string name="notif_departure_title">🚶 C\'est l\'heure de partir au travail !</string>
+    <string name="notif_departure_body">Début de ton shift %1$s à %2$s (dans %3$d min)%4$s.</string>
+    <string name="notif_alarm_title">⏰ Réveil — Debout !</string>
+    <string name="notif_alarm_action_dismiss">Arrêter</string>
+    <string name="notif_alarm_action_snooze">Répéter +%1$d min</string>
+    <string name="notif_missed_alarm_title">⚠️ Réveil manqué</string>
+    <string name="notif_missed_alarm_body">Shift %1$s à %2$s</string>
+    <string name="default_shift_title">Shift</string>
+    <string name="snooze_suffix">Répétition</string>
+    <string name="test_shift_title">TEST SHIFT</string>
+    <string name="test_location">Lieu de travail (Test)</string>
+
+    <!-- Alarm Lock-Screen Activity -->
+    <string name="alarm_screen_header">RÉVEIL SHIFT</string>
+    <string name="alarm_screen_departure">🚶 Départ prévu à %1$s</string>
+    <string name="alarm_screen_snooze_btn">Répéter (+%1$d min)</string>
+    <string name="alarm_screen_slide_dismiss">Glisser pour arrêter</string>
+    <string name="alarm_screen_dismiss_cd">Arrêter l\'alarme</string>
+
+    <!-- Planning Screen -->
+    <string name="sync_status_at">Synchro Skello : %1$s</string>
+    <string name="sync_status_pending">En attente de synchronisation</string>
+    <string name="cd_permissions">Autorisations</string>
+    <string name="cd_sync">Synchroniser Skello</string>
+    <string name="cd_settings">Réglages</string>
+    <string name="banner_missing_perms_title">%1$d autorisation(s) manquante(s)</string>
+    <string name="banner_missing_perms_subtitle">Appuie ici pour sécuriser ton réveil pendant la nuit.</string>
+    <string name="banner_sync_error">Dernière synchro en erreur : %1$s (cache local toujours actif)</string>
+    <string name="section_upcoming_schedule">PLANNING À VENIR</string>
+    <string name="schedule_summary_counts">%1$d shifts • %2$d alertes</string>
+    <string name="hero_next_shift">PROCHAIN SHIFT</string>
+    <string name="countdown_under_hour">Dans moins d\'1h</string>
+    <string name="countdown_hours">Dans %1$dh</string>
+    <string name="countdown_days_hours">Dans %1$dj %2$dh</string>
+    <string name="break_range">Pause %1$s–%2$s</string>
+    <string name="shift_muted_manually">Alertes coupées manuellement pour ce shift</string>
+    <string name="label_bedtime">Coucher</string>
+    <string name="label_wakeup">Réveil</string>
+    <string name="label_departure">Départ</string>
+    <string name="label_off">OFF</string>
+    <string name="protection_active">Protection nuit active • %1$d alertes programmées</string>
+    <string name="protection_incomplete">Autorisations incomplètes • %1$d alertes en attente</string>
+    <string name="day_off_no_alarm">Aucune alarme</string>
+    <string name="empty_syncing">Récupération de tes shifts Skello…</string>
+    <string name="empty_no_url_title">Lien Skello non configuré</string>
+    <string name="empty_no_url_subtitle">Appuie ici pour coller ton lien ICS Skello dans les Réglages.</string>
+    <string name="empty_no_shifts_title">Aucun shift à venir trouvé</string>
+    <string name="empty_no_shifts_subtitle">Appuie ici pour synchroniser ton planning Skello.</string>
+
+    <!-- Permission Onboarding Screen -->
+    <string name="onboarding_title">Protection anti-veille</string>
+    <string name="onboarding_status_ok">Toutes les autorisations critiques sont actives</string>
+    <string name="onboarding_status_missing">%1$d réglage(s) requis pour ne jamais rater un shift</string>
+    <string name="onboarding_intro">Android et Samsung One UI mettent les apps en veille la nuit. Active ces 4 réglages pour garantir que ton réveil et tes rappels se déclenchent à l\'heure exacte.</string>
+    <string name="perm_notif_title">1. Notifications</string>
+    <string name="perm_notif_desc">Nécessaire pour les rappels de coucher, les alertes de départ et l\'affichage de l\'alarme.</string>
+    <string name="perm_exact_title">2. Alarmes et rappels exacts</string>
+    <string name="perm_exact_desc">Permet d\'utiliser l\'horloge système (AlarmClock) qui réveille le téléphone depuis la veille profonde (Doze) à la seconde près.</string>
+    <string name="perm_fullscreen_title">3. Alarme plein écran (écran verrouillé)</string>
+    <string name="perm_fullscreen_desc">Obligatoire sur Android 14/15 pour allumer l\'écran verrouillé et afficher le réveil automatiquement.</string>
+    <string name="perm_battery_title">4. Batterie non restreinte</string>
+    <string name="perm_battery_desc">Empêche Android de fermer OwOCalendar en arrière-plan ou de bloquer la synchro automatique Skello.</string>
+    <string name="btn_allow">Autoriser</string>
+    <string name="btn_enable">Activer</string>
+    <string name="btn_disable_battery_opt">Désactiver l\'optimisation</string>
+    <string name="samsung_card_title_detected">Conseil Samsung One UI détecté</string>
+    <string name="samsung_card_title_generic">Vérification Samsung One UI</string>
+    <string name="samsung_card_body">Pour une fiabilité maximale sur Samsung :\n• Infos appli → Batterie → choisis « Non restreinte ».\n• Paramètres → Batterie → Limites d\'utilisation en arrière-plan → Applis jamais en veille → ajoute OwOCalendar.</string>
+    <string name="samsung_card_btn">Ouvrir Infos appli (Batterie)</string>
+    <string name="onboarding_cta_ready">Tout est prêt — Ouvrir mon planning</string>
+    <string name="onboarding_cta_pending">Active les 4 réglages ci-dessus</string>
+    <string name="onboarding_skip">Accéder au planning quand même (non recommandé)</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Réglages</string>
+    <string name="cd_back">Retour</string>
+    <string name="settings_section_offsets">Délais avant le début du shift</string>
+    <string name="settings_bedtime_label">🌙 Aller dormir</string>
+    <string name="settings_wakeup_label">⏰ Réveil (alarme)</string>
+    <string name="settings_departure_label">🚶 Départ au travail</string>
+    <string name="settings_trigger_before_shift">Déclenchement avant le shift</string>
+    <string name="settings_section_alarm">Réveil &amp; regroupement</string>
+    <string name="settings_merge_gap_label">Fusion des coupures / pauses</string>
+    <string name="settings_merge_gap_subtitle">Ignore les pauses ≤ %1$s</string>
+    <string name="settings_fadein_label">Montée progressive du son</string>
+    <string name="settings_fadein_subtitle">Adoucit le réveil au démarrage</string>
+    <string name="settings_snooze_label">Répétition (Snooze)</string>
+    <string name="settings_snooze_subtitle">Durée quand tu appuies sur Répéter</string>
+    <string name="settings_sync_interval_label">Synchronisation Skello auto</string>
+    <string name="settings_sync_interval_subtitle">Vérifie les changements en arrière-plan</string>
+    <string name="settings_every_hours">Toutes les %1$dh</string>
+    <string name="settings_vibrate_label">Vibreur pendant le réveil</string>
+    <string name="settings_section_url">Lien calendrier Skello (ICS)</string>
+    <string name="settings_url_placeholder">https://api.skello.io/users/.../feeds/ics/....ics</string>
+    <string name="settings_save_btn">Enregistrer les réglages</string>
+    <string name="settings_section_tests">Tests en conditions réelles</string>
+    <string name="settings_tests_desc">Teste dès maintenant que le réveil allume ton écran verrouillé et sonne même en mode Ne Pas Déranger.</string>
+    <string name="settings_test_alarm_btn">Réveil (5s)</string>
+    <string name="settings_test_notifs_btn">Notifs</string>
+    <string name="settings_section_health">Autorisations &amp; protection nuit</string>
+    <string name="settings_health_ok">Toutes les protections sont OK</string>
+    <string name="settings_health_missing">%1$d réglage(s) à corriger</string>
+    <string name="settings_health_check_btn">Vérifier</string>
+    <string name="cd_decrease">Diminuer</string>
+    <string name="cd_increase">Augmenter</string>
+    <string name="unit_min">%1$d min</string>
+    <string name="unit_sec">%1$d s</string>
+
+    <!-- ViewModel Snackbars & Errors -->
+    <string name="snack_sync_updated">Planning synchronisé (%1$d shifts, %2$d alertes actives)</string>
+    <string name="snack_sync_unchanged">Planning déjà à jour (%1$d alertes actives)</string>
+    <string name="snack_sync_failed">Échec synchro : %1$s</string>
+    <string name="snack_day_muted">Alertes désactivées pour ce jour</string>
+    <string name="snack_day_unmuted">Alertes réactivées pour ce jour</string>
+    <string name="snack_settings_saved">Réglages enregistrés (%1$d alertes programmées)</string>
+    <string name="snack_test_alarm_ok">Réveil test dans 5 s — verrouille ton téléphone pour tester !</string>
+    <string name="snack_test_alarm_fail">Impossible de programmer le réveil test : vérifie l\'autorisation Alarmes exactes.</string>
+    <string name="snack_test_notifs_sent">2 notifications de test envoyées (coucher + départ)</string>
+    <string name="error_https_required">L\'URL doit commencer par https://</string>
+    <string name="error_invalid_ics">La réponse reçue n\'est pas un fichier ICS valide.</string>
+    <string name="error_http_code">Erreur serveur Skello (HTTP %1$d)</string>
+    <string name="error_network_generic">Erreur réseau lors de la synchronisation</string>
+</resources>

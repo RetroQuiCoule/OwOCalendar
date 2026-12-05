@@ -94,7 +94,7 @@ class AlarmRingingService : Service() {
             ACTION_START_ALARM, null -> {
                 val state = RingingAlarmState(
                     shiftTitle = intent?.getStringExtra(AlarmReceiver.EXTRA_SHIFT_TITLE)
-                        .orEmpty().ifBlank { "Shift boulangerie" },
+                        .orEmpty().ifBlank { getString(R.string.default_shift_title) },
                     location = intent?.getStringExtra(AlarmReceiver.EXTRA_LOCATION).orEmpty(),
                     shiftStartEpochMillis = intent?.getLongExtra(AlarmReceiver.EXTRA_SHIFT_START, 0L) ?: 0L,
                     departureEpochMillis = intent?.getLongExtra(AlarmReceiver.EXTRA_DEPARTURE_MILLIS, 0L) ?: 0L,
@@ -180,13 +180,13 @@ class AlarmRingingService : Service() {
 
         val subtitle = buildString {
             append(state.shiftTitle)
-            if (shiftStr.isNotBlank()) append(" à $shiftStr")
+            if (shiftStr.isNotBlank()) append(" • $shiftStr")
             if (state.location.isNotBlank()) append(" • ${state.location}")
         }
 
         return NotificationCompat.Builder(this, NotificationChannels.CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_stat_alarm)
-            .setContentTitle("⏰ Réveil — Debout !")
+            .setContentTitle(getString(R.string.notif_alarm_title))
             .setContentText(subtitle)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -195,8 +195,8 @@ class AlarmRingingService : Service() {
             .setAutoCancel(false)
             .setFullScreenIntent(fullScreenPendingIntent, true)
             .setContentIntent(fullScreenPendingIntent)
-            .addAction(0, "Arrêter", dismissPendingIntent)
-            .addAction(0, "Répéter +${settings.snoozeMinutes} min", snoozePendingIntent)
+            .addAction(0, getString(R.string.notif_alarm_action_dismiss), dismissPendingIntent)
+            .addAction(0, getString(R.string.notif_alarm_action_snooze, settings.snoozeMinutes), snoozePendingIntent)
             .build()
     }
 
@@ -336,8 +336,8 @@ class AlarmRingingService : Service() {
         } else ""
         val notif = NotificationCompat.Builder(this, NotificationChannels.CHANNEL_DEPARTURE)
             .setSmallIcon(R.drawable.ic_stat_alarm)
-            .setContentTitle("⚠️ Réveil manqué")
-            .setContentText("Shift ${state.shiftTitle} à $shiftStr")
+            .setContentTitle(getString(R.string.notif_missed_alarm_title))
+            .setContentText(getString(R.string.notif_missed_alarm_body, state.shiftTitle, shiftStr))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()

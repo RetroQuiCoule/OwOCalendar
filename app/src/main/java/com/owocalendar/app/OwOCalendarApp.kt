@@ -25,6 +25,7 @@ class OwOCalendarApp : Application() {
         storage = LocalStorage(this)
         alertScheduler = AlertScheduler(this, storage)
         syncRepository = SyncRepository(
+            context = this,
             storage = storage,
             onRescheduleAlerts = { alerts -> alertScheduler.rescheduleAll(alerts) }
         )

@@ -1,42 +1,45 @@
 # OwOCalendar
 
-Application Android native (**Kotlin + Jetpack Compose**, API 29–35) qui synchronise un planning **Skello (ICS)** et programme automatiquement tes alertes de boulangerie, conçue pour résister à la veille nocturne (Doze / Samsung One UI).
+**English** · [Français](README.fr.md)
 
-## Alertes par shift
+Native Android app (**Kotlin + Jetpack Compose**, API 29–35) that syncs a **Skello (ICS)** work schedule and automatically arms your bedtime, wake-up alarm, and departure reminders — engineered to survive overnight Doze and Samsung One UI battery restrictions.
 
-| Alerte | Délai par défaut | Type |
+## Default Alerts per Shift
+
+| Alert | Default timing | Type |
 | --- | --- | --- |
-| 🌙 **Coucher** | `10h15` avant le shift | Notification prioritaire |
-| ⏰ **Réveil** | `45 min` avant le shift | Alarme plein écran (`AlarmClock`, `USAGE_ALARM`, vibreur, snooze) |
-| 🚶 **Départ** | `22 min` avant le shift | Notification prioritaire |
+| 🌙 **Bedtime** | `10h` before shift | High-priority notification |
+| ⏰ **Wake-up** | `60 min` before shift | Full-screen alarm (`AlarmClock`, `USAGE_ALARM`, vibration, snooze) |
+| 🚶 **Departure** | `30 min` before shift | High-priority notification |
 
-> Tous les délais, le lien ICS et les options (montée progressive du son, snooze, vibreur, synchro) sont modifiables dans les **Réglages**.
+> Every offset, the ICS URL, and alarm options (gradual fade-in, snooze, vibration, sync interval) can be customized in **Settings**.
 
-## Fonctionnalités
+## Features
 
-- **Filtrage automatique des repos** : ignore `Repos hebdomadaire`, congés, absences, RTT, jours fériés et événements 00:00→00:00.
-- **Fusion des demi-shifts** : regroupe les créneaux séparés par une pause (≤ 3h par défaut) pour ne déclencher les alertes qu'une seule fois sur l'heure de début.
-- **Fiabilité nocturne (Doze & Samsung One UI)** :
-  - `AlarmManager.setAlarmClock()` pour le réveil (réveille l'appareil depuis le Deep Doze et affiche l'icône d'alarme système).
-  - `AlarmManager.setExactAndAllowWhileIdle()` pour les rappels coucher et départ.
-  - Assistant au lancement vérifiant `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT` (Android 14/15) et l'exclusion batterie.
-  - Réarmement automatique depuis le cache local après redémarrage, mise à jour ou changement d'heure (CET/CEST).
-- **Synchro légère** : `WorkManager` périodique avec cache HTTP conditionnel (`ETag` / `If-Modified-Since`).
-- **Outils de test intégrés** : déclenchement d'un réveil test à 5 s (écran verrouillé) et de notifications de test depuis les Réglages.
+- **Automatic day-off filtering**: skips weekly days off (`Repos hebdomadaire`), vacations, sick leave, public holidays, and 24h midnight-to-midnight events.
+- **Split-shift merging**: groups consecutive shift blocks separated by a meal/rest break (≤ 3h by default) so alerts fire once for the start of the workday.
+- **Overnight reliability (Doze & Samsung One UI)**:
+  - Uses `AlarmManager.setAlarmClock()` for the wake-up alarm (wakes the device from Deep Doze and displays the system alarm icon).
+  - Uses `AlarmManager.setExactAndAllowWhileIdle()` for bedtime and departure notifications.
+  - Launch checklist guiding you through `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT` (Android 14/15), and battery optimization exemption.
+  - Automatically restores all alarms from local cache after reboot, app update, or DST/timezone changes.
+- **Battery-friendly sync**: periodic `WorkManager` sync with conditional HTTP (`ETag` / `If-Modified-Since`).
+- **Bilingual**: automatically follows your phone language (**English** & **French**).
+- **Built-in tests**: trigger a 5-second lock-screen test alarm and test notifications straight from **Settings**.
 
-## Installation (APK)
+## Installation
 
-1. Installe `OwOCalendar-v1.0.0.apk` sur ton téléphone Android.
-2. Au lancement, valide les **4 autorisations** demandées sur l'écran *Protection anti-veille*.
-3. Sur **Samsung One UI**, ouvre *Infos appli → Batterie → Non restreinte* (et ajoute l'app aux *Applis jamais en veille*).
-4. Colle ton lien ICS Skello dans **Réglages** si nécessaire, puis teste via **Réveil (5s)** écran verrouillé.
+1. Download the latest APK from [**Releases**](https://github.com/RetroQuiCoule/OwOCalendar/releases/latest) and install it.
+2. On first launch, enable the **4 permissions** on the *Overnight Protection* screen.
+3. On **Samsung One UI**, open *App info → Battery → Unrestricted* (and add OwOCalendar to *Never auto sleeping apps*).
+4. Paste your Skello ICS URL in **Settings** and verify with **Alarm (5s)** while your screen is locked.
 
-## Build depuis les sources
+## Build from Source
 
-Prérequis : **JDK 17** et **Android SDK (API 35)**.
+Requirements: **JDK 17** and **Android SDK (API 35)**.
 
 ```bash
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
-L'APK généré se trouve dans `app/build/outputs/apk/release/app-release.apk`.
+The generated APK is located at `app/build/outputs/apk/release/app-release.apk`.

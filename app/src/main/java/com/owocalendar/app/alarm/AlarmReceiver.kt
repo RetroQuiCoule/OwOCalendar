@@ -75,7 +75,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
             AlertType.DEPARTURE -> {
                 val app = context.applicationContext as? OwOCalendarApp
-                val leaveMinutes = app?.storage?.getSettings()?.leaveMinutesBefore ?: 22
+                val leaveMinutes = app?.storage?.getSettings()?.leaveMinutesBefore ?: 30
                 postDepartureNotification(
                     context = context,
                     notificationId = requestCode,
@@ -141,15 +141,18 @@ class AlarmReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val body = buildString {
-                append("Shift $shiftTitle à $shiftTimeStr")
-                if (location.isNotBlank()) append(" ($location)")
-                append(" • Réveil prévu à $wakeTimeStr.")
-            }
+            val locPart = if (location.isNotBlank()) " ($location)" else ""
+            val body = context.getString(
+                R.string.notif_bedtime_body,
+                shiftTitle,
+                shiftTimeStr,
+                locPart,
+                wakeTimeStr
+            )
 
             val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_BEDTIME)
                 .setSmallIcon(R.drawable.ic_stat_alarm)
-                .setContentTitle("🌙 C'est l'heure d'aller dormir")
+                .setContentTitle(context.getString(R.string.notif_bedtime_title))
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -186,15 +189,18 @@ class AlarmReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val body = buildString {
-                append("Début de ton shift $shiftTitle à $shiftTimeStr (dans $leaveMinutesBefore min)")
-                if (location.isNotBlank()) append(" — $location")
-                append(".")
-            }
+            val locPart = if (location.isNotBlank()) " — $location" else ""
+            val body = context.getString(
+                R.string.notif_departure_body,
+                shiftTitle,
+                shiftTimeStr,
+                leaveMinutesBefore,
+                locPart
+            )
 
             val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_DEPARTURE)
                 .setSmallIcon(R.drawable.ic_stat_alarm)
-                .setContentTitle("🚶 C'est l'heure de partir au travail !")
+                .setContentTitle(context.getString(R.string.notif_departure_title))
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

@@ -52,9 +52,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.owocalendar.app.R
 import com.owocalendar.app.domain.model.AppSettings
 import com.owocalendar.app.domain.model.Workday
 import com.owocalendar.app.ui.MainUiState
@@ -80,12 +82,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val FR_LOCALE = Locale.FRANCE
-private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm", FR_LOCALE)
-private val DATE_HEADER_FMT = DateTimeFormatter.ofPattern("EEE d MMM", FR_LOCALE)
-private val FULL_DATE_FMT = DateTimeFormatter.ofPattern("EEEE d MMMM", FR_LOCALE)
-private val SYNC_FMT = DateTimeFormatter.ofPattern("dd/MM à HH:mm", FR_LOCALE)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlanningScreen(
@@ -97,6 +93,8 @@ fun PlanningScreen(
     onConsumeSnackbar: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val locale = remember { Locale.getDefault() }
+    val syncFmt = remember(locale) { DateTimeFormatter.ofPattern("dd/MM HH:mm", locale) }
 
     LaunchedEffect(state.snackbarMessage) {
         val msg = state.snackbarMessage ?: return@LaunchedEffect
@@ -105,7 +103,7 @@ fun PlanningScreen(
     }
 
     val nowMillis = System.currentTimeMillis()
-    val today = LocalDate.now(ZoneId.of("Europe/Paris"))
+    val today = LocalDate.now(ZoneId.systemDefault())
 
     val upcomingDays = remember(state.workdays, today) {
         state.workdays.filter { day ->
@@ -129,16 +127,16 @@ fun PlanningScreen(
                 title = {
                     Column {
                         Text(
-                            text = "OwOCalendar",
+                            text = stringResource(R.string.app_name),
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp
                         )
                         val syncText = state.syncMetadata.lastSuccessEpochMillis?.let { ts ->
                             val formatted = Instant.ofEpochMilli(ts)
                                 .atZone(ZoneId.systemDefault())
-                                .format(SYNC_FMT)
-                            "Synchro Skello : $formatted"
-                        } ?: "En attente de synchronisation"
+                                .format(syncFmt)
+                            stringResource(R.string.sync_status_at, formatted)
+                        } ?: stringResource(R.string.sync_status_pending)
                         Text(
                             text = syncText,
                             color = TextMuted,
@@ -150,7 +148,7 @@ fun PlanningScreen(
                     IconButton(onClick = onOpenSetup) {
                         Icon(
                             imageVector = Icons.Rounded.Shield,
-                            contentDescription = "Autorisations",
+                            contentDescription = stringResource(R.string.cd_permissions),
                             tint = if (state.healthStatus.allCriticalGranted) MintGreen else CoralRed
                         )
                     }
@@ -164,7 +162,7 @@ fun PlanningScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = "Synchroniser Skello",
+                                contentDescription = stringResource(R.string.cd_sync),
                                 tint = TextPrimary
                             )
                         }
@@ -172,7 +170,7 @@ fun PlanningScreen(
                     IconButton(onClick = onOpenSettings) {
                         Icon(
                             imageVector = Icons.Rounded.Settings,
-                            contentDescription = "Réglages",
+                            contentDescription = stringResource(R.string.cd_settings),
                             tint = TextPrimary
                         )
                     }
@@ -187,7 +185,6 @@ fun PlanningScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Warning banner if any critical permission is missing
             if (!state.healthStatus.allCriticalGranted) {
                 item {
                     Card(
@@ -211,13 +208,16 @@ fun PlanningScreen(
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "${state.healthStatus.missingCriticalCount} autorisation(s) manquante(s)",
+                                    text = stringResource(
+                                        R.string.banner_missing_perms_title,
+                                        state.healthStatus.missingCriticalCount
+                                    ),
                                     color = TextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
                                 Text(
-                                    text = "Appuie ici pour sécuriser ton réveil pendant la nuit.",
+                                    text = stringResource(R.string.banner_missing_perms_subtitle),
                                     color = TextSecondary,
                                     fontSize = 12.sp
                                 )
@@ -227,7 +227,6 @@ fun PlanningScreen(
                 }
             }
 
-            // Sync error banner if last attempt failed
             val lastError = state.syncMetadata.lastError
             if (!lastError.isNullOrBlank()) {
                 item {
@@ -238,7 +237,7 @@ fun PlanningScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Dernière synchro en erreur : $lastError (cache local toujours actif)",
+                            text = stringResource(R.string.banner_sync_error, lastError),
                             color = CoralRed,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(12.dp)
@@ -247,7 +246,6 @@ fun PlanningScreen(
                 }
             }
 
-            // Next Shift Hero Card
             item {
                 if (nextWorkday != null) {
                     NextShiftHeroCard(
@@ -275,14 +273,18 @@ fun PlanningScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "PLANNING À VENIR",
+                            text = stringResource(R.string.section_upcoming_schedule),
                             color = TextMuted,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.2.sp
                         )
                         Text(
-                            text = "${upcomingDays.count { !it.isDayOff }} shifts • ${state.plannedAlerts.size} alertes",
+                            text = stringResource(
+                                R.string.schedule_summary_counts,
+                                upcomingDays.count { !it.isDayOff },
+                                state.plannedAlerts.size
+                            ),
                             color = TextMuted,
                             fontSize = 12.sp
                         )
@@ -314,26 +316,25 @@ private fun NextShiftHeroCard(
     totalArmedAlerts: Int,
     allPermissionsOk: Boolean
 ) {
+    val locale = remember { Locale.getDefault() }
+    val timeFmt = remember(locale) { DateTimeFormatter.ofPattern("HH:mm", locale) }
+    val fullDateFmt = remember(locale) { DateTimeFormatter.ofPattern("EEEE d MMMM", locale) }
     val zone = ZoneId.of(workday.zoneId)
     val startZdt = workday.startZoned()
     val endZdt = workday.endZoned()
 
     val bedtimeStr = Instant.ofEpochMilli(workday.startEpochMillis - settings.bedtimeMinutesBefore * 60_000L)
-        .atZone(zone).format(TIME_FMT)
+        .atZone(zone).format(timeFmt)
     val wakeStr = Instant.ofEpochMilli(workday.startEpochMillis - settings.wakeUpMinutesBefore * 60_000L)
-        .atZone(zone).format(TIME_FMT)
+        .atZone(zone).format(timeFmt)
     val departStr = Instant.ofEpochMilli(workday.startEpochMillis - settings.leaveMinutesBefore * 60_000L)
-        .atZone(zone).format(TIME_FMT)
+        .atZone(zone).format(timeFmt)
 
     val hoursUntil = Duration.between(Instant.now(), Instant.ofEpochMilli(workday.startEpochMillis)).toHours()
     val countdownLabel = when {
-        hoursUntil < 1 -> "Dans moins d'1h"
-        hoursUntil < 24 -> "Dans ${hoursUntil}h"
-        else -> {
-            val days = hoursUntil / 24
-            val remHours = hoursUntil % 24
-            "Dans ${days}j ${remHours}h"
-        }
+        hoursUntil < 1 -> stringResource(R.string.countdown_under_hour)
+        hoursUntil < 24 -> stringResource(R.string.countdown_hours, hoursUntil)
+        else -> stringResource(R.string.countdown_days_hours, hoursUntil / 24, hoursUntil % 24)
     }
 
     Card(
@@ -349,7 +350,7 @@ private fun NextShiftHeroCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "PROCHAIN SHIFT",
+                    text = stringResource(R.string.hero_next_shift),
                     color = AmberGold,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
@@ -372,7 +373,7 @@ private fun NextShiftHeroCard(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                text = startZdt.format(FULL_DATE_FMT).replaceFirstChar { it.titlecase(FR_LOCALE) },
+                text = startZdt.format(fullDateFmt).replaceFirstChar { it.titlecase(locale) },
                 color = TextPrimary,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
@@ -380,23 +381,23 @@ private fun NextShiftHeroCard(
 
             Spacer(Modifier.height(4.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "${workday.title}  •  ${startZdt.format(TIME_FMT)} – ${endZdt.format(TIME_FMT)}",
-                    color = TextSecondary,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium
-                )
-            }
+            Text(
+                text = "${workday.title}  •  ${startZdt.format(timeFmt)} – ${endZdt.format(timeFmt)}",
+                color = TextSecondary,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium
+            )
 
             if (workday.breaks.isNotEmpty() || workday.location.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
-                val breakText = workday.breaks.joinToString(", ") { brk ->
-                    val bs = Instant.ofEpochMilli(brk.startEpochMillis).atZone(zone).format(TIME_FMT)
-                    val be = Instant.ofEpochMilli(brk.endEpochMillis).atZone(zone).format(TIME_FMT)
-                    "Pause $bs–$be"
+                val breakParts = workday.breaks.map { brk ->
+                    val bs = Instant.ofEpochMilli(brk.startEpochMillis).atZone(zone).format(timeFmt)
+                    val be = Instant.ofEpochMilli(brk.endEpochMillis).atZone(zone).format(timeFmt)
+                    stringResource(R.string.break_range, bs, be)
                 }
-                val metaLine = listOf(workday.location, breakText).filter { it.isNotBlank() }.joinToString(" • ")
+                val metaLine = (listOf(workday.location) + breakParts)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" • ")
                 Text(
                     text = metaLine,
                     color = TextMuted,
@@ -418,34 +419,35 @@ private fun NextShiftHeroCard(
                     ) {
                         Icon(Icons.Rounded.AlarmOff, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Alertes coupées manuellement pour ce shift", color = TextMuted, fontSize = 13.sp)
+                        Text(stringResource(R.string.shift_muted_manually), color = TextMuted, fontSize = 13.sp)
                     }
                 }
             } else {
+                val offLabel = stringResource(R.string.label_off)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     AlertPill(
                         icon = Icons.Rounded.Bedtime,
-                        label = "Coucher",
-                        time = if (settings.bedtimeEnabled) bedtimeStr else "OFF",
+                        label = stringResource(R.string.label_bedtime),
+                        time = if (settings.bedtimeEnabled) bedtimeStr else offLabel,
                         accent = SoftBlue,
                         bg = SoftBlueDim,
                         modifier = Modifier.weight(1f)
                     )
                     AlertPill(
                         icon = Icons.Rounded.Alarm,
-                        label = "Réveil",
-                        time = if (settings.wakeUpEnabled) wakeStr else "OFF",
+                        label = stringResource(R.string.label_wakeup),
+                        time = if (settings.wakeUpEnabled) wakeStr else offLabel,
                         accent = AmberGold,
                         bg = AmberGoldDim,
                         modifier = Modifier.weight(1f)
                     )
                     AlertPill(
                         icon = Icons.AutoMirrored.Rounded.DirectionsWalk,
-                        label = "Départ",
-                        time = if (settings.departureEnabled) departStr else "OFF",
+                        label = stringResource(R.string.label_departure),
+                        time = if (settings.departureEnabled) departStr else offLabel,
                         accent = MintGreen,
                         bg = MintGreenDim,
                         modifier = Modifier.weight(1f)
@@ -464,11 +466,10 @@ private fun NextShiftHeroCard(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = if (allPermissionsOk) {
-                        "Protection nuit active • $totalArmedAlerts alertes programmées"
-                    } else {
-                        "Autorisations incomplètes • $totalArmedAlerts alertes en attente"
-                    },
+                    text = stringResource(
+                        if (allPermissionsOk) R.string.protection_active else R.string.protection_incomplete,
+                        totalArmedAlerts
+                    ),
                     color = TextMuted,
                     fontSize = 12.sp
                 )
@@ -509,16 +510,19 @@ private fun WorkdayCard(
     settings: AppSettings,
     onToggleMute: (Boolean) -> Unit
 ) {
+    val locale = remember { Locale.getDefault() }
+    val timeFmt = remember(locale) { DateTimeFormatter.ofPattern("HH:mm", locale) }
+    val dateHeaderFmt = remember(locale) { DateTimeFormatter.ofPattern("EEE d MMM", locale) }
     val zone = ZoneId.of(workday.zoneId)
     val startZdt = workday.startZoned()
     val endZdt = workday.endZoned()
 
     val bedtimeStr = Instant.ofEpochMilli(workday.startEpochMillis - settings.bedtimeMinutesBefore * 60_000L)
-        .atZone(zone).format(TIME_FMT)
+        .atZone(zone).format(timeFmt)
     val wakeStr = Instant.ofEpochMilli(workday.startEpochMillis - settings.wakeUpMinutesBefore * 60_000L)
-        .atZone(zone).format(TIME_FMT)
+        .atZone(zone).format(timeFmt)
     val departStr = Instant.ofEpochMilli(workday.startEpochMillis - settings.leaveMinutesBefore * 60_000L)
-        .atZone(zone).format(TIME_FMT)
+        .atZone(zone).format(timeFmt)
 
     val hours = workday.totalWorkMinutes / 60
     val mins = workday.totalWorkMinutes % 60
@@ -541,7 +545,7 @@ private fun WorkdayCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = startZdt.format(DATE_HEADER_FMT).replaceFirstChar { it.titlecase(FR_LOCALE) },
+                            text = startZdt.format(dateHeaderFmt).replaceFirstChar { it.titlecase(locale) },
                             color = AmberGold,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
@@ -564,18 +568,18 @@ private fun WorkdayCard(
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-                        text = "${startZdt.format(TIME_FMT)} – ${endZdt.format(TIME_FMT)}  ($durationStr)",
+                        text = "${startZdt.format(timeFmt)} – ${endZdt.format(timeFmt)}  ($durationStr)",
                         color = TextPrimary,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold
                     )
 
                     if (workday.breaks.isNotEmpty()) {
-                        val breakInfo = workday.breaks.joinToString(", ") { b ->
-                            val bs = Instant.ofEpochMilli(b.startEpochMillis).atZone(zone).format(TIME_FMT)
-                            val be = Instant.ofEpochMilli(b.endEpochMillis).atZone(zone).format(TIME_FMT)
-                            "Pause $bs–$be"
-                        }
+                        val breakInfo = workday.breaks.map { b ->
+                            val bs = Instant.ofEpochMilli(b.startEpochMillis).atZone(zone).format(timeFmt)
+                            val be = Instant.ofEpochMilli(b.endEpochMillis).atZone(zone).format(timeFmt)
+                            stringResource(R.string.break_range, bs, be)
+                        }.joinToString(", ")
                         Text(text = breakInfo, color = TextMuted, fontSize = 12.sp)
                     }
                 }
@@ -623,6 +627,8 @@ private fun MiniAlertBadge(text: String, tint: Color) {
 
 @Composable
 private fun DayOffCard(workday: Workday) {
+    val locale = remember { Locale.getDefault() }
+    val dateHeaderFmt = remember(locale) { DateTimeFormatter.ofPattern("EEE d MMM", locale) }
     val startZdt = workday.startZoned()
     Card(
         shape = RoundedCornerShape(14.dp),
@@ -647,7 +653,7 @@ private fun DayOffCard(workday: Workday) {
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = startZdt.format(DATE_HEADER_FMT).replaceFirstChar { it.titlecase(FR_LOCALE) },
+                        text = startZdt.format(dateHeaderFmt).replaceFirstChar { it.titlecase(locale) },
                         color = TextSecondary,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
@@ -660,7 +666,7 @@ private fun DayOffCard(workday: Workday) {
                 }
             }
             Text(
-                text = "Aucune alarme",
+                text = stringResource(R.string.day_off_no_alarm),
                 color = TextMuted,
                 fontSize = 11.sp
             )
@@ -692,22 +698,32 @@ private fun EmptyScheduleCard(
                 isSyncing -> {
                     CircularProgressIndicator(color = AmberGold, modifier = Modifier.size(32.dp))
                     Spacer(Modifier.height(12.dp))
-                    Text("Récupération de tes shifts Skello…", color = TextPrimary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.empty_syncing), color = TextPrimary, fontWeight = FontWeight.SemiBold)
                 }
                 !hasIcsUrl -> {
-                    Text("Lien Skello non configuré", color = AmberGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.empty_no_url_title),
+                        color = AmberGold,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Appuie ici pour coller ton lien ICS Skello dans les Réglages.",
+                        stringResource(R.string.empty_no_url_subtitle),
                         color = TextMuted,
                         fontSize = 13.sp
                     )
                 }
                 else -> {
-                    Text("Aucun shift à venir trouvé", color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.empty_no_shifts_title),
+                        color = TextPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Appuie ici pour synchroniser ton planning Skello.",
+                        stringResource(R.string.empty_no_shifts_subtitle),
                         color = TextMuted,
                         fontSize = 13.sp
                     )

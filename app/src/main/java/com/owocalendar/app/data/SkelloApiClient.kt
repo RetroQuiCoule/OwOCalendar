@@ -6,6 +6,13 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
+sealed class FetchError {
+    data object HttpsRequired : FetchError()
+    data object InvalidIcs : FetchError()
+    data class HttpStatus(val code: Int) : FetchError()
+    data class Network(val detail: String?) : FetchError()
+}
+
 sealed class FetchResult {
     data object NotModified : FetchResult()
     data class Success(
@@ -14,7 +21,7 @@ sealed class FetchResult {
         val lastModified: String?,
         val contentHash: String
     ) : FetchResult()
-    data class Error(val message: String) : FetchResult()
+    data class Error(val error: FetchError) : FetchResult()
 }
 
 /**
@@ -33,7 +40,7 @@ object SkelloApiClient {
     ): FetchResult {
         val trimmed = urlString.trim()
         if (!trimmed.startsWith("https://", ignoreCase = true)) {
-            return FetchResult.Error("L'URL doit commencer par https://")
+            return FetchResult.Error(FetchError.HttpsRequired)
         }
 
         var conn: HttpURLConnection? = null
@@ -62,7 +69,7 @@ object SkelloApiClient {
                         BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).readText()
                     }
                     if (!body.contains("BEGIN:VCALENDAR")) {
-                        return FetchResult.Error("La réponse reçue n'est pas un fichier ICS valide.")
+                        return FetchResult.Error(FetchError.InvalidIcs)
                     }
                     FetchResult.Success(
                         rawIcs = body,
@@ -71,10 +78,10 @@ object SkelloApiClient {
                         contentHash = sha256Hex(body)
                     )
                 }
-                else -> FetchResult.Error("Erreur serveur Skello (HTTP $code)")
+                else -> FetchResult.Error(FetchError.HttpStatus(code))
             }
         } catch (e: Exception) {
-            FetchResult.Error(e.localizedMessage ?: "Erreur réseau lors de la synchronisation")
+            FetchResult.Error(FetchError.Network(e.localizedMessage))
         } finally {
             conn?.disconnect()
         }

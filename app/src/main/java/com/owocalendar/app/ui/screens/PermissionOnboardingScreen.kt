@@ -37,9 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.owocalendar.app.R
 import com.owocalendar.app.permissions.SystemHealthStatus
 import com.owocalendar.app.ui.theme.AmberGold
 import com.owocalendar.app.ui.theme.AmberGoldDim
@@ -90,16 +92,16 @@ fun PermissionOnboardingScreen(
                     Spacer(Modifier.width(14.dp))
                     Column {
                         Text(
-                            text = "Protection anti-veille",
+                            text = stringResource(R.string.onboarding_title),
                             color = TextPrimary,
                             fontSize = 23.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = if (health.allCriticalGranted) {
-                                "Toutes les autorisations critiques sont actives"
+                                stringResource(R.string.onboarding_status_ok)
                             } else {
-                                "${health.missingCriticalCount} réglage(s) requis pour ne jamais rater un shift"
+                                stringResource(R.string.onboarding_status_missing, health.missingCriticalCount)
                             },
                             color = if (health.allCriticalGranted) MintGreen else AmberGold,
                             fontSize = 13.sp,
@@ -109,7 +111,7 @@ fun PermissionOnboardingScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Android et Samsung One UI mettent les apps en veille la nuit. Active ces 4 réglages pour garantir que ton réveil (45 min avant) et tes rappels (10h15 et 22 min avant) se déclenchent à l'heure exacte.",
+                    text = stringResource(R.string.onboarding_intro),
                     color = TextSecondary,
                     fontSize = 14.sp,
                     lineHeight = 20.sp
@@ -122,10 +124,10 @@ fun PermissionOnboardingScreen(
                     health.alarmChannelEnabled
                 PermissionStepCard(
                     icon = Icons.Rounded.NotificationsActive,
-                    title = "1. Notifications",
-                    description = "Nécessaire pour les rappels « Aller dormir » (10h15 avant), « Partir au travail » (22 min avant) et l'affichage de l'alarme.",
+                    title = stringResource(R.string.perm_notif_title),
+                    description = stringResource(R.string.perm_notif_desc),
                     isGranted = notifOk,
-                    actionLabel = "Autoriser",
+                    actionLabel = stringResource(R.string.btn_allow),
                     onAction = onRequestNotifications
                 )
             }
@@ -133,10 +135,10 @@ fun PermissionOnboardingScreen(
             item {
                 PermissionStepCard(
                     icon = Icons.Rounded.AlarmOn,
-                    title = "2. Alarmes et rappels exacts",
-                    description = "Permet d'utiliser l'horloge système (AlarmClock) qui réveille le téléphone depuis la veille profonde (Doze) à la seconde près.",
+                    title = stringResource(R.string.perm_exact_title),
+                    description = stringResource(R.string.perm_exact_desc),
                     isGranted = health.exactAlarmsGranted,
-                    actionLabel = "Activer",
+                    actionLabel = stringResource(R.string.btn_enable),
                     onAction = onRequestExactAlarms
                 )
             }
@@ -144,10 +146,10 @@ fun PermissionOnboardingScreen(
             item {
                 PermissionStepCard(
                     icon = Icons.Rounded.Fullscreen,
-                    title = "3. Alarme plein écran (écran verrouillé)",
-                    description = "Obligatoire sur Android 14/15 (Samsung S22 Ultra) pour allumer l'écran verrouillé et afficher le réveil dès 5h15.",
+                    title = stringResource(R.string.perm_fullscreen_title),
+                    description = stringResource(R.string.perm_fullscreen_desc),
                     isGranted = health.fullScreenIntentGranted,
-                    actionLabel = "Autoriser",
+                    actionLabel = stringResource(R.string.btn_allow),
                     onAction = onRequestFullScreenIntent
                 )
             }
@@ -155,15 +157,14 @@ fun PermissionOnboardingScreen(
             item {
                 PermissionStepCard(
                     icon = Icons.Rounded.BatteryChargingFull,
-                    title = "4. Batterie non restreinte",
-                    description = "Empêche Android de fermer OwOCalendar en arrière-plan ou de bloquer la synchro automatique Skello.",
+                    title = stringResource(R.string.perm_battery_title),
+                    description = stringResource(R.string.perm_battery_desc),
                     isGranted = health.batteryOptimizationIgnored,
-                    actionLabel = "Désactiver l'optimisation",
+                    actionLabel = stringResource(R.string.btn_disable_battery_opt),
                     onAction = onRequestBatteryUnrestricted
                 )
             }
 
-            // Dedicated Samsung One UI guidance card
             item {
                 Card(
                     shape = RoundedCornerShape(18.dp),
@@ -181,11 +182,13 @@ fun PermissionOnboardingScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = if (health.isSamsungDevice) {
-                                    "Conseil Samsung One UI détecté"
-                                } else {
-                                    "Vérification Samsung One UI"
-                                },
+                                text = stringResource(
+                                    if (health.isSamsungDevice) {
+                                        R.string.samsung_card_title_detected
+                                    } else {
+                                        R.string.samsung_card_title_generic
+                                    }
+                                ),
                                 color = AmberGold,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp
@@ -193,9 +196,7 @@ fun PermissionOnboardingScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Pour une fiabilité maximale sur S22 Ultra :\n" +
-                                "• Infos appli → Batterie → choisis « Non restreinte ».\n" +
-                                "• Paramètres → Batterie → Limites d'utilisation en arrière-plan → Applis jamais en veille → ajoute OwOCalendar.",
+                            text = stringResource(R.string.samsung_card_body),
                             color = TextSecondary,
                             fontSize = 13.sp,
                             lineHeight = 19.sp
@@ -207,7 +208,7 @@ fun PermissionOnboardingScreen(
                             border = BorderStroke(1.dp, AmberGold.copy(alpha = 0.6f)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = AmberGold)
                         ) {
-                            Text("Ouvrir Infos appli (Batterie)", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.samsung_card_btn), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -230,11 +231,13 @@ fun PermissionOnboardingScreen(
                         .height(54.dp)
                 ) {
                     Text(
-                        text = if (health.allCriticalGranted) {
-                            "Tout est prêt — Ouvrir mon planning"
-                        } else {
-                            "Active les 4 réglages ci-dessus"
-                        },
+                        text = stringResource(
+                            if (health.allCriticalGranted) {
+                                R.string.onboarding_cta_ready
+                            } else {
+                                R.string.onboarding_cta_pending
+                            }
+                        ),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -248,7 +251,7 @@ fun PermissionOnboardingScreen(
                             .padding(top = 4.dp)
                     ) {
                         Text(
-                            text = "Accéder au planning quand même (non recommandé)",
+                            text = stringResource(R.string.onboarding_skip),
                             color = TextMuted,
                             fontSize = 13.sp
                         )

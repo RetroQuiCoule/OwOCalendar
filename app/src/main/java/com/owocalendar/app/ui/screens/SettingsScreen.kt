@@ -48,9 +48,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.owocalendar.app.R
 import com.owocalendar.app.domain.model.AppSettings
 import com.owocalendar.app.permissions.SystemHealthStatus
 import com.owocalendar.app.ui.theme.AmberGold
@@ -98,12 +100,12 @@ fun SettingsScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Retour",
+                            contentDescription = stringResource(R.string.cd_back),
                             tint = TextPrimary
                         )
                     }
                 },
-                title = { Text("Réglages", fontWeight = FontWeight.Bold) }
+                title = { Text(stringResource(R.string.settings_title), fontWeight = FontWeight.Bold) }
             )
         }
     ) { innerPadding ->
@@ -114,11 +116,10 @@ fun SettingsScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Section 1: Alert Timing
             item {
-                SectionCard(title = "Délais avant le début du shift") {
+                SectionCard(title = stringResource(R.string.settings_section_offsets)) {
                     AlertTimingRow(
-                        label = "🌙 Aller dormir",
+                        label = stringResource(R.string.settings_bedtime_label),
                         valueText = formatHoursMinutes(draft.bedtimeMinutesBefore),
                         enabled = draft.bedtimeEnabled,
                         onEnabledChange = { draft = draft.copy(bedtimeEnabled = it) },
@@ -131,8 +132,8 @@ fun SettingsScreen(
                     )
                     Spacer(Modifier.height(10.dp))
                     AlertTimingRow(
-                        label = "⏰ Réveil (alarme)",
-                        valueText = "${draft.wakeUpMinutesBefore} min",
+                        label = stringResource(R.string.settings_wakeup_label),
+                        valueText = stringResource(R.string.unit_min, draft.wakeUpMinutesBefore),
                         enabled = draft.wakeUpEnabled,
                         onEnabledChange = { draft = draft.copy(wakeUpEnabled = it) },
                         onDecrease = {
@@ -144,8 +145,8 @@ fun SettingsScreen(
                     )
                     Spacer(Modifier.height(10.dp))
                     AlertTimingRow(
-                        label = "🚶 Départ au travail",
-                        valueText = "${draft.leaveMinutesBefore} min",
+                        label = stringResource(R.string.settings_departure_label),
+                        valueText = stringResource(R.string.unit_min, draft.leaveMinutesBefore),
                         enabled = draft.departureEnabled,
                         onEnabledChange = { draft = draft.copy(departureEnabled = it) },
                         onDecrease = {
@@ -158,37 +159,39 @@ fun SettingsScreen(
                 }
             }
 
-            // Section 2: Alarm & Grouping options
             item {
-                SectionCard(title = "Réveil & regroupement") {
+                SectionCard(title = stringResource(R.string.settings_section_alarm)) {
                     SimpleStepperRow(
-                        label = "Fusion des coupures/pauses",
-                        subtitle = "Ignore les pauses ≤ ${formatHoursMinutes(draft.mergeGapMinutes)}",
+                        label = stringResource(R.string.settings_merge_gap_label),
+                        subtitle = stringResource(
+                            R.string.settings_merge_gap_subtitle,
+                            formatHoursMinutes(draft.mergeGapMinutes)
+                        ),
                         valueText = formatHoursMinutes(draft.mergeGapMinutes),
                         onDecrease = { draft = draft.copy(mergeGapMinutes = (draft.mergeGapMinutes - 30).coerceAtLeast(0)) },
                         onIncrease = { draft = draft.copy(mergeGapMinutes = (draft.mergeGapMinutes + 30).coerceAtMost(360)) }
                     )
                     Spacer(Modifier.height(10.dp))
                     SimpleStepperRow(
-                        label = "Montée progressive du son",
-                        subtitle = "Adoucit le réveil au démarrage",
-                        valueText = "${draft.alarmFadeInSeconds} s",
+                        label = stringResource(R.string.settings_fadein_label),
+                        subtitle = stringResource(R.string.settings_fadein_subtitle),
+                        valueText = stringResource(R.string.unit_sec, draft.alarmFadeInSeconds),
                         onDecrease = { draft = draft.copy(alarmFadeInSeconds = (draft.alarmFadeInSeconds - 5).coerceAtLeast(0)) },
                         onIncrease = { draft = draft.copy(alarmFadeInSeconds = (draft.alarmFadeInSeconds + 5).coerceAtMost(60)) }
                     )
                     Spacer(Modifier.height(10.dp))
                     SimpleStepperRow(
-                        label = "Répétition (Snooze)",
-                        subtitle = "Durée quand tu appuies sur Répéter",
-                        valueText = "${draft.snoozeMinutes} min",
+                        label = stringResource(R.string.settings_snooze_label),
+                        subtitle = stringResource(R.string.settings_snooze_subtitle),
+                        valueText = stringResource(R.string.unit_min, draft.snoozeMinutes),
                         onDecrease = { draft = draft.copy(snoozeMinutes = (draft.snoozeMinutes - 1).coerceAtLeast(1)) },
                         onIncrease = { draft = draft.copy(snoozeMinutes = (draft.snoozeMinutes + 1).coerceAtMost(20)) }
                     )
                     Spacer(Modifier.height(10.dp))
                     SimpleStepperRow(
-                        label = "Synchronisation Skello auto",
-                        subtitle = "Vérifie les changements en arrière-plan",
-                        valueText = "Toutes les ${draft.syncIntervalHours}h",
+                        label = stringResource(R.string.settings_sync_interval_label),
+                        subtitle = stringResource(R.string.settings_sync_interval_subtitle),
+                        valueText = stringResource(R.string.settings_every_hours, draft.syncIntervalHours),
                         onDecrease = { draft = draft.copy(syncIntervalHours = (draft.syncIntervalHours - 1).coerceAtLeast(1)) },
                         onIncrease = { draft = draft.copy(syncIntervalHours = (draft.syncIntervalHours + 1).coerceAtMost(24)) }
                     )
@@ -198,7 +201,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Vibreur pendant le réveil", color = TextPrimary, fontSize = 14.sp)
+                        Text(stringResource(R.string.settings_vibrate_label), color = TextPrimary, fontSize = 14.sp)
                         Switch(
                             checked = draft.vibrateOnAlarm,
                             onCheckedChange = { draft = draft.copy(vibrateOnAlarm = it) },
@@ -211,15 +214,14 @@ fun SettingsScreen(
                 }
             }
 
-            // Section 3: Skello ICS URL
             item {
-                SectionCard(title = "Lien calendrier Skello (ICS)") {
+                SectionCard(title = stringResource(R.string.settings_section_url)) {
                     OutlinedTextField(
                         value = draft.icsUrl,
                         onValueChange = { draft = draft.copy(icsUrl = it) },
                         placeholder = {
                             Text(
-                                text = "https://api.skello.io/users/.../feeds/ics/....ics",
+                                text = stringResource(R.string.settings_url_placeholder),
                                 color = TextMuted,
                                 fontSize = 13.sp
                             )
@@ -237,7 +239,6 @@ fun SettingsScreen(
                 }
             }
 
-            // Save button
             item {
                 Button(
                     onClick = { onSaveSettings(draft) },
@@ -250,15 +251,14 @@ fun SettingsScreen(
                         .fillMaxWidth()
                         .height(50.dp)
                 ) {
-                    Text("Enregistrer les réglages", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(stringResource(R.string.settings_save_btn), fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
             }
 
-            // Section 4: Real-world tests
             item {
-                SectionCard(title = "Tests sur ton S22 Ultra") {
+                SectionCard(title = stringResource(R.string.settings_section_tests)) {
                     Text(
-                        text = "Teste dès maintenant que le réveil allume ton écran verrouillé et sonne même en mode Ne Pas Déranger.",
+                        text = stringResource(R.string.settings_tests_desc),
                         color = TextMuted,
                         fontSize = 13.sp
                     )
@@ -276,7 +276,11 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Rounded.Alarm, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Réveil (5s)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                stringResource(R.string.settings_test_alarm_btn),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                         OutlinedButton(
                             onClick = onTestNotifications,
@@ -287,15 +291,18 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Notifs", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                stringResource(R.string.settings_test_notifs_btn),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                     }
                 }
             }
 
-            // Section 5: System Permissions Audit
             item {
-                SectionCard(title = "Autorisations & protection nuit") {
+                SectionCard(title = stringResource(R.string.settings_section_health)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -310,9 +317,9 @@ fun SettingsScreen(
                             Spacer(Modifier.width(10.dp))
                             Text(
                                 text = if (health.allCriticalGranted) {
-                                    "Toutes les protections sont OK"
+                                    stringResource(R.string.settings_health_ok)
                                 } else {
-                                    "${health.missingCriticalCount} réglage(s) à corriger"
+                                    stringResource(R.string.settings_health_missing, health.missingCriticalCount)
                                 },
                                 color = if (health.allCriticalGranted) MintGreen else CoralRed,
                                 fontWeight = FontWeight.SemiBold,
@@ -323,7 +330,7 @@ fun SettingsScreen(
                             onClick = onOpenPermissions,
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Text("Vérifier", fontSize = 13.sp)
+                            Text(stringResource(R.string.settings_health_check_btn), fontSize = 13.sp)
                         }
                     }
                 }
@@ -387,10 +394,10 @@ private fun AlertTimingRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Déclenchement avant le shift", color = TextMuted, fontSize = 12.sp)
+                Text(stringResource(R.string.settings_trigger_before_shift), color = TextMuted, fontSize = 12.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDecrease, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Rounded.Remove, contentDescription = "Diminuer", tint = AmberGold)
+                        Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.cd_decrease), tint = AmberGold)
                     }
                     Text(
                         text = valueText,
@@ -400,7 +407,7 @@ private fun AlertTimingRow(
                         modifier = Modifier.padding(horizontal = 6.dp)
                     )
                     IconButton(onClick = onIncrease, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Augmenter", tint = AmberGold)
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.cd_increase), tint = AmberGold)
                     }
                 }
             }
@@ -427,7 +434,7 @@ private fun SimpleStepperRow(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onDecrease, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.Remove, contentDescription = "Diminuer", tint = AmberGold)
+                Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.cd_decrease), tint = AmberGold)
             }
             Text(
                 text = valueText,
@@ -437,7 +444,7 @@ private fun SimpleStepperRow(
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
             IconButton(onClick = onIncrease, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.Add, contentDescription = "Augmenter", tint = AmberGold)
+                Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.cd_increase), tint = AmberGold)
             }
         }
     }
